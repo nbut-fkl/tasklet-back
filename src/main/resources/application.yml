@@ -1,0 +1,49 @@
+tasklet:
+  db-type: mysql  # 数据源配置 h2（自带无需外部依赖）、mysql（依赖mysql）
+  cache-type: memory # 缓存配置 memory（无需外部依赖）、redis（需要redis依赖）
+  storage-type: local # 存储配置 local（无需外部依赖）、minio （需要minio依赖）
+
+spring:
+  application:
+    name: tasklet
+  datasource:
+    h2:
+      url: jdbc:h2:mem:tasklet
+      driver-class-name: org.h2.Driver
+      username: fkl
+      password: Feng6.6.
+    mysql:
+      url: jdbc:mysql://192.168.146.147:3306/tasklet?useSSL=false&serverTimezone=UTC
+      driver-class-name: com.mysql.cj.jdbc.Driver
+      username: fkl
+      password: Feng6.6.
+  data:
+    redis:
+      host: 192.168.146.147
+      port: 6379
+      timeout: 2000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+
+sa-token:
+  token-name: tasklet
+  timeout: 86400
+  active-timeout: 7200
+  is-concurrent: false
+  is-share: false
+  token-style: uuid
+  is-log: true
+
+
+minio:
+  endpoint: http://192.168.146.147:9000
+  fileHost: http://192.168.146.147:9000
+  accessKey: fkl
+  secretKey: Feng6.6.
+  bucketName: tasklet
+
+local:
+  rootPath: /tasklet
+  resourceHandler: /tasklet/local/storage
