@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.fkl.tasklet.job.infrastructure.mapper.JobProjectMapper">
+
+    <insert id="saveIfNotExist">
+        INSERT IGNORE INTO job_projects
+        (
+        executor_uuid,
+        project_group_id,
+        name,
+        code,
+        description,
+        creator_user_id,
+        created_at,
+        updated_at
+        )
+        VALUES
+        <foreach item="item" collection="dataList" separator=",">
+            (
+             #{item.executorUuid},
+            #{item.projectGroupId},
+            #{item.name},
+            #{item.code},
+            #{item.description},
+            #{item.creatorUserId},
+            #{item.createdAt},
+            #{item.updatedAt}
+            )
+        </foreach>
+    </insert>
+</mapper>

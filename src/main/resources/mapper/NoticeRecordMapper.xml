@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.fkl.tasklet.notice.infrastructure.mapper.NoticeRecordMapper">
+
+    <select id="countStatistics" resultType="com.fkl.tasklet.notice.api.response.RecordStatisticsResponse">
+        select
+        sum(ding_count) as sendDingDingTotal,
+        sum(email_count) as sendEmailTotal,
+        sum(sms_count) as sendSmsTotal,
+        sum(wechat_count) as sendWechatTotal
+        from notice_record
+        where org_id = #{orgId}
+        and created_at &gt; #{startTime}
+        and created_at &lt; #{endTime}
+    </select>
+</mapper>

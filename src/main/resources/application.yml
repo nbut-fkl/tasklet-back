@@ -1,31 +1,67 @@
+server:
+  port: 9090
+  shutdown: graceful
+
 tasklet:
   db-type: mysql  # 数据源配置 h2（自带无需外部依赖）、mysql（依赖mysql）
-  cache-type: memory # 缓存配置 memory（无需外部依赖）、redis（需要redis依赖）
+  cache-type: redis # 缓存配置 memory（无需外部依赖）、redis（需要redis依赖）
   storage-type: local # 存储配置 local（无需外部依赖）、minio （需要minio依赖）
-
+  mq:
+    type: redis # 消息队列配置 redis（需要redis依赖）、rabbitmq（需要rabbitmq依赖）、local（无需依赖，使用LinkedBlockingQueue实现）
+    persistence: true # 是否持久化
+  time-zone: Asia/Shanghai # 时区配置 执行器和调@度中心需要一致
 spring:
+  mail:
+    host: smtp.163.com
+    port: 465
+    username: test@163.com # 这里替换你邮箱
+    password: secret # 这里替换你邮箱的授权码
+    protocol: smtp
+    default-encoding: UTF-8
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+          ssl:
+            enable: true
+            trust: smtp.163.com
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
   application:
     name: tasklet
-  datasource:
-    h2:
-      url: jdbc:h2:mem:tasklet
-      driver-class-name: org.h2.Driver
-      username: fkl
-      password: Feng6.6.
-    mysql:
-      url: jdbc:mysql://192.168.146.147:3306/tasklet?useSSL=false&serverTimezone=UTC
-      driver-class-name: com.mysql.cj.jdbc.Driver
-      username: fkl
-      password: Feng6.6.
   data:
     redis:
       host: 192.168.146.147
       port: 6379
-      timeout: 2000ms
+      timeout: 10000ms
       lettuce:
         pool:
-          max-active: 8
-          max-idle: 8
+          max-active: 20
+          max-idle: 10
+          enabled: true
+          min-idle: 2
+  rabbitmq:
+    host: 192.168.146.147
+    username: guest
+    password: guest
+    virtual-host: /
+    port: 5672
+    http-port: 15672
+
+datasource:
+  h2:
+    url: jdbc:h2:mem:tasklet
+    driver-class-name: org.h2.Driver
+    username: root
+    password: Feng6.6.
+  mysql:
+    url: jdbc:mysql://192.168.146.147:3306/tasklet?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: root
+    password: Feng6.6.
 
 sa-token:
   token-name: tasklet
@@ -37,13 +73,11 @@ sa-token:
   is-log: true
 
 
-minio:
+storage:
   endpoint: http://192.168.146.147:9000
   fileHost: http://192.168.146.147:9000
   accessKey: fkl
   secretKey: Feng6.6.
-  bucketName: tasklet
-
-local:
-  rootPath: /tasklet
+  dirName: tasklet
   resourceHandler: /tasklet/local/storage
+  resourceUrl: http://localhost:9090/tasklet/local/storage/

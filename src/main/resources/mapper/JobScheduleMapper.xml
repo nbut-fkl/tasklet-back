@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.fkl.tasklet.job.infrastructure.mapper.JobScheduleMapper">
+
+    <insert id="saveIfNotExist">
+        INSERT IGNORE INTO job_scheduled
+        (
+        executor_uuid,
+        project_id,
+        name,
+        job_key,
+        cron_expression,
+        executor_address,
+        job_handler,
+        job_params,
+        status,
+        creator_user_id,
+        created_at,
+        updated_at,
+        deleted,
+        job_type,
+        executor_app_name,
+        glue_source,
+        last_heartbeat
+        )
+        VALUES
+        <foreach item="item" collection="dataList" separator=",">
+            (
+             #{item.executorUuid},
+            #{item.projectId},
+            #{item.name},
+            #{item.jobKey},
+            #{item.cronExpression},
+            #{item.executorAddress},
+            #{item.jobHandler},
+            #{item.jobParams},
+            #{item.status},
+            #{item.creatorUserId},
+            #{item.createdAt},
+            #{item.updatedAt},
+            #{item.deleted},
+            #{item.jobType},
+            #{item.executorAppName},
+            #{item.glueSource},
+            #{item.lastHeartbeat}
+            )
+        </foreach>
+    </insert>
+    <delete id="removeByExecutorUuid" parameterType="java.lang.String">
+        DELETE FROM job_scheduled
+        WHERE executor_id IN (
+            SELECT id FROM (
+                               SELECT id FROM job_executor WHERE unique_id = #{executorUUID}
+                           ) AS tmp
+        )
+    </delete>
+    <select id="selectByExecutorUuid" resultType="com.fkl.tasklet.job.domain.entity.JobScheduled"
+            parameterType="java.lang.String">
+        SELECT scheduled.*,
+               executor.unique_id      AS executorUuid,
+               executor.name           AS executorName,
+               executor.type           AS executorType,
+               executor.address        AS executorAddress,
+               executor.create_time    AS executorCreateTime,
+               executor.last_heartbeat AS executorLastHeartbeat
+        FROM job_scheduled AS scheduled
+                 left join job_executor AS executor ON scheduled.executor_id = executor.id
+    </select>
+    <select id="countByExecutorUuidAndProjectId" resultType="java.lang.Long">
+        SELECT COUNT(1)
+        FROM job_scheduled AS scheduled
+                 left join job_executor AS executor ON scheduled.executor_id = executor.id
+        WHERE executor.unique_id = #{executorUuid}
+          AND scheduled.project_id = #{projectId}
+    </select>
+</mapper>

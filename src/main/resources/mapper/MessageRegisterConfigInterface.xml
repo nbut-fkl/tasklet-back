@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.fkl.tasklet.job.infrastructure.mapper.JobHandlerMapper">
+
+
+    <insert id="insertBatch">
+        INSERT INTO job_handler (
+        unique_id,
+        org_id,
+        user_id,
+        job_id,
+        trace_id,
+        executor_uuid,
+        trigger_time,
+        start_time,
+        end_time,
+        cont_ms,
+        status,
+        error_message,
+        error_full_stack,
+        method_response,
+        captured_logs,
+        deleted
+        )
+        VALUES
+        <foreach collection="dataList" item="item" separator=",">
+            (
+            #{item.uniqueId},
+            #{item.orgId},
+            #{item.userId},
+            #{item.jobId},
+            #{item.traceId},
+            #{item.executorUuid},
+            #{item.triggerTime},
+            #{item.startTime},
+            #{item.endTime},
+            #{item.contMs},
+            #{item.status},
+            #{item.errorMessage},
+            #{item.errorFullStack},
+            #{item.methodResponse},
+            #{item.capturedLogs},
+            #{item.deleted}
+            )
+        </foreach>
+    </insert>
+</mapper>

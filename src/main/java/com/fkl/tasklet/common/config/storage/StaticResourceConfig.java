@@ -1,11 +1,9 @@
 package com.fkl.tasklet.common.config.storage;
 
-import com.fkl.tasklet.common.config.storage.LocalStorage;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
@@ -16,16 +14,18 @@ import java.nio.file.Paths;
 @Slf4j
 public class StaticResourceConfig implements WebMvcConfigurer {
 
-    @Value("${local.rootPath:/tasklet}")
+    @Value("${storage.dirName:tasklet}")
     private String localRootPath;
 
-    @Value("${local.resourceHandler:/tasklet/local/storage}")
+    @Value("${storage.resourceHandler:/tasklet/local/storage}")
     private String resourceHandler;
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         String absolutePath = Paths.get(localRootPath).toAbsolutePath().normalize().toString();
-        String resourceLocation = "file:" + absolutePath + "/";
+        String resourceLocation = "file:" + absolutePath + "\\";
+
+        resourceHandler = resourceHandler + "/**";
 
         log.info("Mapping static resource: {} -> {}", resourceHandler, resourceLocation);
 
