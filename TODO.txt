@@ -1,4 +1,0 @@
-1.检查fixed队列的使用
-2.检查新增fixed队列是否自动注册
-3.readme文档写
-4.发布github、gitee
